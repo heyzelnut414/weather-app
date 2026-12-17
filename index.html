@@ -98,7 +98,10 @@
             </div>
             <p id="current-date" class="current-date">--</p>
           </div>
-          <p id="updated-time" class="updated-time">업데이트 --</p>
+          <div class="hero-meta-right">
+            <span id="data-source-badge" class="data-source-badge">백엔드 연동 대기</span>
+            <p id="updated-time" class="updated-time">업데이트 --</p>
+          </div>
         </div>
 
         <div class="hero-main">
@@ -210,6 +213,31 @@
           </div>
         </section>
       </div>
+
+      <!-- 백엔드 DB 적재 현황 & 관측 이력 -->
+      <section id="backend-panel" class="card backend-panel" aria-label="백엔드 데이터 적재 현황">
+        <div class="section-header backend-header">
+          <div>
+            <h3 class="section-title">백엔드 데이터 적재 현황 (SQLite DB)</h3>
+            <p id="db-stats-summary" class="section-sub">공식 기상 데이터 적재 상태를 확인하는 중...</p>
+          </div>
+          <button id="btn-ingest-all" class="icon-btn primary-btn small-btn" type="button">
+            <span>주요 도시 전체 적재</span>
+          </button>
+        </div>
+
+        <div class="backend-grid">
+          <div>
+            <h4 class="sub-heading">DB 적재 지역별 실시간 현황</h4>
+            <div id="stored-cities-grid" class="stored-cities-grid"></div>
+          </div>
+
+          <div>
+            <h4 class="sub-heading">현재 지역 적재 이력 (최근 관측 로그)</h4>
+            <div id="history-list" class="history-list"></div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer class="footer">
