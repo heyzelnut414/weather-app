@@ -414,7 +414,7 @@ function renderAll() {
   })}`;
 
   if (state.meta?.source === "cache") {
-    els.dataSourceBadge.textContent = `SQLite DB 캐시 (적재 ${state.meta.snapshot_count ?? 1}건)`;
+    els.dataSourceBadge.textContent = `백엔드 DB 캐시 (적재 ${state.meta.snapshot_count ?? 1}건)`;
     els.dataSourceBadge.className = "data-source-badge cache";
   } else if (state.meta?.source === "live") {
     els.dataSourceBadge.textContent = `공식 API 실시간 적재 완료 (${state.meta.snapshot_count ?? 1}건)`;

@@ -61,20 +61,87 @@ def reverse_geocode(lat: float, lon: float) -> str:
     return f"위도 {lat:.2f}, 경도 {lon:.2f}"
 
 
+def _format_nominatim_place(item: dict) -> dict | None:
+    addr = item.get("address") or {}
+    clean_name = (
+        addr.get("city")
+        or addr.get("county")
+        or addr.get("town")
+        or addr.get("borough")
+        or addr.get("village")
+        or item.get("name")
+        or ""
+    )
+    if not clean_name:
+        return None
+    province = addr.get("province") or addr.get("state") or ""
+    country = addr.get("country") or "대한민국"
+    return {
+        "name": clean_name,
+        "admin1": province,
+        "country": country,
+        "country_code": "KR",
+        "latitude": float(item["lat"]),
+        "longitude": float(item["lon"]),
+    }
+
+
 def search_cities(query: str) -> list[dict]:
-    url = (
-        "https://geocoding-api.open-meteo.com/v1/search?"
-        + urllib.parse.urlencode(
+    merged: list[dict] = []
+    seen: set[str] = set()
+
+    has_hangul = any("\uac00" <= ch <= "\ud7a3" for ch in query)
+    if has_hangul:
+        try:
+            nom_url = "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode(
+                {
+                    "q": query,
+                    "format": "jsonv2",
+                    "accept-language": "ko",
+                    "addressdetails": "1",
+                    "countrycodes": "kr",
+                    "limit": "5",
+                }
+            )
+            nom_data = _fetch_json(nom_url, timeout=6)
+            if isinstance(nom_data, list):
+                for item in nom_data:
+                    formatted = _format_nominatim_place(item)
+                    if not formatted:
+                        continue
+                    key = f"{formatted['name']}|{formatted['admin1']}"
+                    if key not in seen:
+                        seen.add(key)
+                        merged.append(formatted)
+        except Exception:
+            pass
+
+    try:
+        om_url = "https://geocoding-api.open-meteo.com/v1/search?" + urllib.parse.urlencode(
             {
                 "name": query,
-                "count": 6,
+                "count": 8,
                 "language": "ko",
                 "format": "json",
             }
         )
-    )
-    data = _fetch_json(url, timeout=8)
-    return data.get("results") or []
+        om_data = _fetch_json(om_url, timeout=8)
+        global_list = [
+            p
+            for p in (om_data.get("results") or [])
+            if p.get("country_code") != "KP"
+            and not (p.get("country_code") == "KR" and len(merged) > 0)
+        ]
+        global_list.sort(key=lambda p: p.get("population") or 0, reverse=True)
+        for p in global_list:
+            key = f"{p.get('name')}|{p.get('admin1') or ''}"
+            if key not in seen:
+                seen.add(key)
+                merged.append(p)
+    except Exception:
+        pass
+
+    return merged[:6]
 
 
 def get_ip_location() -> dict | None:
